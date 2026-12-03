@@ -1,0 +1,6 @@
+#Passwords are plain text for demo use 
+username,password,name,role,modules
+mohammed,123,Mohammed Pawar,student,HIST2105;HIST2210;HIST1050
+sara,123,Sara Ahmed,student,LUBS2560
+anna,123,Anna McFarlane,staff,
+andrew,123,Andrew Treanor,staff,
