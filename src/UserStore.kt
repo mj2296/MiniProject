@@ -26,7 +26,11 @@ return lines.map {line ->
 }
 
 
-fun login(username: String, password: String): User? {
-return all().firstOrNull {it.username ==username && it.password == password  }
-}
+    fun login(username: String, password: String): User? {
+        return all().firstOrNull { it.username == username && it.password == password }
+    }
+
+    fun find(username: String): User? {
+        return all().firstOrNull { it.username == username }
+    }
 }
