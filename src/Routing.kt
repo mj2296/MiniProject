@@ -3,7 +3,11 @@ package org.jetbrains.amper.ktor
 import io.ktor.server.application.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import io.ktor.server.html.*
 import java.time.Clock
+import java.time.LocalDate
+import java.time.DayOfWeek
+import java.time.temporal.TemporalAdjusters
 
 fun Application.configureRouting(store: TimetableStore, clock: Clock) {
     routing {
