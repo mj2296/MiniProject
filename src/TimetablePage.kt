@@ -12,8 +12,8 @@ val typeClasses = mapOf(
     "Seminar" to "bg-yellow-100"
     )
     
-fun HTML.timetablePage(events: List<Event>, today: LocalDate, weekStart: LocalDate) {
-    page("Student Timetable", activePath = "/studenttimetable") {
+fun HTML.timetablePage(events: List<Event>, today: LocalDate, weekStart: LocalDate,  user: User?) {
+    page("Student Timetable", activePath = "/studenttimetable", user = user) {
         h1(classes="text-2xl font-bold text-center mt-8") {
             +"Timetable"
         }
