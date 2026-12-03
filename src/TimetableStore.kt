@@ -63,4 +63,8 @@ class TimetableStore(private val path: String) {
             .sortedBy { LocalDateTime.of(it.date, it.start_time) }
             .firstOrNull() 
     }
+    
+    fun forStaff(name: String) : List<Event> {
+        return all().filter {it.staff_member.equals(name, ignoreCase=true)}
+    }
 }
