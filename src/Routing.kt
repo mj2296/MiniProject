@@ -10,5 +10,32 @@ fun Application.configureRouting(store: TimetableStore, clock: Clock) {
         get("/") {
             call.respondText("Timetable app is running")
         }
+        
+        get("/studenttimetable") {
+            val today = LocalDate.now(clock)
+            val thisMonday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            val weekStart = call.request.queryParameters["week"]
+                ?.let {runCatching {LocalDate.parse(it)}.getOrNull()}
+                ?.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                ?: thisMonday
+            val weekEvents = store.all().filter {it.date in weekStart..weekStart.plusDays(6)}
+            
+            call.respondHtml {timetablePage(weekEvents, today, weekStart)}
+        }
+        
+        get("/stafftimetable") {
+            val staff = "Anna McFarlane"
+            val today = LocalDate.now(clock)
+            val weekStart = resolveWeekStart(call.request.queryParameters["week"], today)
+            val staffEvents = store.forStaff(staff).filter {it.date in weekStart..weekStart.plusDays(6)}
+            
+            call.respondHtml {lecturerTimetablePage(staff, staffEvents, today, weekStart)}
+        }
     }
+}
+
+private fun resolveWeekStart(param: String?, today: LocalDate): LocalDate {
+    return param?.let {runCatching {LocalDate.parse(it)}.getOrNull()}
+    ?.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    ?: today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) 
 }
