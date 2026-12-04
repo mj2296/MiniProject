@@ -18,7 +18,9 @@ fun HTML.page(
         script { src = "https://cdn.tailwindcss.com" }
     }
     body("bg-gray-100 font-sans") {
-        navBar(activePath, user)
+        if (user != null ){
+            navBar(activePath, user)
+        }
         bodyContent()
     }
 }
@@ -27,7 +29,6 @@ private fun BODY.navBar(activePath: String, user: User?) {
     val items = mutableListOf<Pair<String, String>>()
 
     when (user?.role) {
-        null -> items.add("/login" to "Log in")
         "student" -> {
             items.add("/" to "Next session")
             items.add("/studenttimetable" to "Timetable")
