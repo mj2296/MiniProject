@@ -25,7 +25,10 @@ private fun BODY.navBar(activePath: String, user: User?) {
 
     when (user?.role) {
         null -> items.add("/login" to "Log in")
-        "student" -> items.add("/studenttimetable" to "Timetable")
+        "student" -> {
+            items.add("/" to "Next session")
+            items.add("/studenttimetable" to "Timetable")
+        }
             "staff" -> {
             items.add("/stafftimetable" to "My timetable")
             items.add("/stafftimetable#my-sessions" to "Change room / time")

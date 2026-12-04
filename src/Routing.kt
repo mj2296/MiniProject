@@ -7,18 +7,53 @@ import io.ktor.server.sessions.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.html.*
+import kotlinx.html.*
 import java.time.Clock
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.DayOfWeek
 import java.time.temporal.TemporalAdjusters
+import java.time.format.DateTimeFormatter
+
+private val MOHAMMED_MODULES = listOf("HIST2105", "HIST2210", "HIST1050")
 
 fun Application.configureRouting(store: TimetableStore, clock: Clock, users: UserStore) {
     configureSessions()
 
     routing {
         get("/") {
-            call.respondText("Timetable app is running")
+            val now = LocalDateTime.now(clock)
+            val event = store.nextSession(MOHAMMED_MODULES, now)
+            val today = now.toLocalDate()
+            val user = call.currentUser(users)
+
+            call.respondHtml {
+                page("Next Session", activePath = "/", user = user) {
+                    h1("text-2xl font-bold text-center mt-8") { +"Your Next Session" }
+                    if (event == null) {
+                        div("max-w-md mx-auto mt-8 p-6 rounded-2xl shadow bg-white text-center") {
+                            p("text-gray-600") { +"No upcoming sessions" }
+                        }
+                    }
+                    else {
+                        val start = LocalDateTime.of(event.date, event.start_time)
+                        val finish = LocalDateTime.of(event.date, event.finish_time)
+                        val isNow = !now.isBefore(start) && now.isBefore(finish)
+                        val label = if (isNow) "Now" else "Next"
+
+                        div("max-w-md mx-auto mt-8 p-6 rounded-2xl shadow bg-white") {
+                            p("text-sm font-semibold uppercase text-blue-600") { +label }
+                            p("text-sm text-gray-600 mt-1") {
+                                +"${dateLabel(event.date, today)} | ${event.start_time} - ${event.finish_time}"
+                            }
+                            h2("text-3xl font-bold mt-2") { +event.location }
+                            p("text-lg font-medium text-gray-800 mt-1") { +event.module_code }
+                            p("text-gray-600 mt-1") { +event.staff_member }
+                        }
+                    }
+                }
+            }
         }
 
         get("/login") {
@@ -172,4 +207,10 @@ private suspend fun ApplicationCall.lecturerSession(store: TimetableStore, users
     return Pair(user, event)
 }   
 
-
+private fun dateLabel(date: LocalDate, today: LocalDate): String {
+    return when (date) {
+        today -> "Today"
+        today.plusDays(1) -> "Tomorrow"
+        else -> date.format(DateTimeFormatter.ofPattern("EEE d MMM"))
+    }
+}
