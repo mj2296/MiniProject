@@ -32,6 +32,7 @@ fun HTML.loginPage(error: String?) {
     page("Log in", activePath = "/login") {
         form(action = "/login", method = FormMethod.post,
              classes = "max-w-sm mx-auto mt-12 p-6 rounded-2xl shadow bg-white space-y-4") {
+            attributes["onsubmit"] = "sessionStorage.setItem('loggedInTab', 'yes')"
             h1("text-2xl font-bold text-center") { +"Log in" }
             if (error != null) {
                 p("p-3 rounded-lg bg-red-100 text-red-800 text-sm") { +error }

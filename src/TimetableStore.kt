@@ -63,7 +63,12 @@ class TimetableStore(private val path: String) {
             .sortedBy { LocalDateTime.of(it.date, it.start_time) }
             .firstOrNull() 
     }
-    
+    fun nextSessionForStaff(name: String, now: LocalDateTime): Event? {
+        return forStaff(name)
+            .filter { LocalDateTime.of(it.date, it.finish_time).isAfter(now) }
+            .sortedBy { LocalDateTime.of(it.date, it.start_time) }
+            .firstOrNull()
+    }
     fun forStaff(name: String) : List<Event> {
         return all().filter {it.staff_member.equals(name, ignoreCase=true)}
     }

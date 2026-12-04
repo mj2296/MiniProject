@@ -16,17 +16,21 @@ import java.time.DayOfWeek
 import java.time.temporal.TemporalAdjusters
 import java.time.format.DateTimeFormatter
 
-private val MOHAMMED_MODULES = listOf("HIST2105", "HIST2210", "HIST1050")
+
 
 fun Application.configureRouting(store: TimetableStore, clock: Clock, users: UserStore) {
     configureSessions()
 
     routing {
         get("/") {
+             val user = call.currentUser(users)
+            if (user == null) {
+                call.respondRedirect("/login")
+                return@get
+            }
             val now = LocalDateTime.now(clock)
-            val event = store.nextSession(MOHAMMED_MODULES, now)
+            val event = if (user.role == "staff") store.nextSessionForStaff(user.name, now) else store.nextSession(user.modules, now)
             val today = now.toLocalDate()
-            val user = call.currentUser(users)
 
             call.respondHtml {
                 page("Next Session", activePath = "/", user = user) {
@@ -73,7 +77,7 @@ fun Application.configureRouting(store: TimetableStore, clock: Clock, users: Use
                 return@post
             }
             call.sessions.set(UserSession(user.username))
-            call.respondRedirect(homePath(user))
+            call.respondRedirect("/")
         }
 
         get("/logout") {
