@@ -9,6 +9,9 @@ fun HTML.page(
     bodyContent: BODY.() -> Unit
 ) {
     head {
+        if (user != null) {
+            script { unsafe { raw("if (!sessionStorage.getItem('loggedInTab')) { window.location.href = '/logout'; }") } }
+        }
         meta { charset = "utf-8" }
         meta { name = "viewport"; content = "width=device-width, initial-scale=1" }
         title { +pageTitle }
@@ -30,6 +33,7 @@ private fun BODY.navBar(activePath: String, user: User?) {
             items.add("/studenttimetable" to "Timetable")
         }
             "staff" -> {
+            items.add("/" to "Next session")
             items.add("/stafftimetable" to "My timetable")
             items.add("/stafftimetable#my-sessions" to "Change room / time")
         }

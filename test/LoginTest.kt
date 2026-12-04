@@ -108,11 +108,11 @@ class LoginTest {
     }
 
     @Test
-    fun `students and staff are sent to their own timetable after logging in`() = testApplication {
+    fun `students and staff go to their next session after logging in`() = testApplication {
         startApp()
 
-        assertEquals("/studenttimetable", browser().logIn("mohammed").headers[HttpHeaders.Location])
-        assertEquals("/stafftimetable", browser().logIn("anna").headers[HttpHeaders.Location])
+        assertEquals("/", browser().logIn("mohammed").headers[HttpHeaders.Location])
+        assertEquals("/", browser().logIn("anna").headers[HttpHeaders.Location])
     }
 
     @Test
