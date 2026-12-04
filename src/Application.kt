@@ -19,5 +19,6 @@ fun Application.module() {
     } else {
         Clock.system(zone)
     }
-    configureRouting(store, clock)
+    val users = UserStore("data/users.csv")
+    configureRouting(store, clock, users)
 }

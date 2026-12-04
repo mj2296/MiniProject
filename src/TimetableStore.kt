@@ -67,4 +67,43 @@ class TimetableStore(private val path: String) {
     fun forStaff(name: String) : List<Event> {
         return all().filter {it.staff_member.equals(name, ignoreCase=true)}
     }
+
+    
+    fun allRooms(): List<String> {
+        return all().flatMap { listOfNotNull(it.location, it.previous_location) }.distinct().sorted()
+    }
+
+   
+    fun isRoomFree(room: String, date: LocalDate, start: LocalTime, finish: LocalTime, ignoreId: Int): Boolean {
+        return all().none {
+            it.id != ignoreId && it.location == room && it.date == date &&
+                it.start_time < finish && start < it.finish_time
+        }
+    }
+
+   
+    fun availableRooms(event: Event): List<String> {
+        return allRooms().filter {
+            it != event.location && isRoomFree(it, event.date, event.start_time, event.finish_time, event.id)
+        }
+    }
+
+    fun changeTime(id: Int, newDate: LocalDate, newStart: LocalTime, newFinish: LocalTime): Boolean {
+        if (!newFinish.isAfter(newStart)) return false
+        find(id) ?: return false
+
+        val events = all().map {
+            if (it.id == id) it.copy(date = newDate, start_time = newStart, finish_time = newFinish) else it
+        }
+        save(events)
+        return true
+    }
+
+    private fun save(events: List<Event>) {
+        val header = "id,staff_member,module_code,type,date,start_time,finish_time,location,previous_location"
+        val lines = events.map {
+            "${it.id},${it.staff_member},${it.module_code},${it.type},${it.date},${it.start_time},${it.finish_time},${it.location},${it.previous_location ?: ""}"
+        }
+        File(path).writeText((listOf(header) + lines).joinToString("\n"))
+    }
 }
